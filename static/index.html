@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uzhavan Direct</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@500;700;800&family=Hind+Madurai:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="gate" id="gate-auth">
+  <div class="panel gate-card">
+    <div class="brand">Uzhavan Direct <span class="ta">உழவன்</span></div>
+    <h1 id="a-title" tabindex="-1">Log in</h1>
+    <p class="muted" id="a-sub">Farm to buyer, no middleman.</p>
+    <form id="auth-form" novalidate>
+      <div class="field" id="a-name-f" hidden><label for="a-name">Your name</label><input id="a-name" autocomplete="name" placeholder="e.g. K. Murugesan"></div>
+      <div class="field" id="a-dist-f" hidden><label for="a-dist">District / Town</label><input id="a-dist" placeholder="e.g. Pollachi, Coimbatore"></div>
+      <div class="field"><label for="a-mobile">Mobile number</label><input id="a-mobile" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit number"></div>
+      <div class="field"><label for="a-pass">Password</label><input id="a-pass" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
+      <button class="btn" type="submit" id="a-submit">Log in</button>
+      <div id="a-msg" role="status"></div>
+    </form>
+    <p class="note"><span id="a-switch-q">New here?</span> <button type="button" class="linkbtn" id="a-switch">Create an account</button></p>
+  </div>
+</div>
+
+<div class="gate" id="gate-role" hidden>
+  <div class="gate-card wide">
+    <p class="eyebrow">Welcome, <span id="role-hello"></span></p>
+    <h1 tabindex="-1" id="role-title">How will you use Uzhavan Direct?</h1>
+    <div class="roles">
+      <button class="role" type="button" data-pick="seller">
+        <span class="k">SELLER</span><span class="tam">விவசாயி / விற்பவர்</span>
+        <b>I am a Seller</b>
+        <span>List my crop with a photo, fix my rate and see what buyers pay through the mandi chain.</span>
+      </button>
+      <button class="role" type="button" data-pick="buyer">
+        <span class="k">BUYER</span><span class="tam">வாங்குபவர்</span>
+        <b>I am a Buyer</b>
+        <span>Browse crops straight from the farm, check farmer ratings, and send a quote request.</span>
+      </button>
+    </div>
+    <p><button type="button" class="linkbtn" id="role-logout">Log out</button></p>
+  </div>
+</div>
+
+<div class="wrap" id="app" hidden>
+<header class="top">
+  <div class="brand">Uzhavan Direct <span class="ta">உழவன்</span></div>
+  <nav class="links" aria-label="Sections">
+    <a href="#fixer" data-for="seller">Price fixer</a>
+    <a href="#listings">Crops for sale</a>
+    <a href="#sell" data-for="seller">Sell your crop</a>
+    <a href="#request" data-for="buyer">Request a quote</a>
+    <a href="#buyers" data-for="buyer">Who buys</a>
+  </nav>
+  <div class="userbar">
+    <span id="ub-name"></span><span class="badge" id="ub-role"></span>
+    <button class="btn ghost sm" type="button" id="ub-switch">Switch role</button>
+    <button class="btn ghost sm" type="button" id="ub-logout">Log out</button>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="fixer" data-for="seller">
+  <div>
+    <p class="eyebrow">Farm to buyer, no middleman</p>
+    <h1>Show your crop. Fix your rate. Sell straight.</h1>
+    <p class="lede">Farmers list their harvest with photos and set their own price within a band around the market rate. Households, small shops, hotels and buyers abroad order from the farm.</p>
+    <ul>
+      <li><b>1</b><span>Farmer posts the crop, quantity and a photo.</span></li>
+      <li><b>2</b><span>The rate must stay within 10% of the market price, so buyers trust it.</span></li>
+      <li><b>3</b><span>Buyers send a request. Export buyers see the papers they need.</span></li>
+    </ul>
+    <div class="cta-row">
+      <a class="btn" href="#sell">List my crop</a>
+      <a class="btn ghost" href="#listings">Browse crops</a>
+    </div>
+  </div>
+
+  <div class="panel fixer" aria-labelledby="fixer-h">
+    <h2 id="fixer-h">What does skipping the middleman change?</h2>
+    <p class="note" style="margin-top:6px">Move the sliders to compare one kilogram sold through the mandi chain with one sold direct.</p>
+    <div class="grid2">
+      <div class="field">
+        <label for="fx-crop">Crop</label>
+        <select id="fx-crop"></select>
+      </div>
+      <div class="field">
+        <span class="lab">Market reference</span>
+        <div class="mono" id="fx-ref" style="padding:9px 0;font-size:1.1rem"></div>
+      </div>
+      <div class="field">
+        <div class="readout"><label for="fx-price">Farmer's rate</label><span class="mono" id="fx-price-out"></span></div>
+        <input type="range" id="fx-price">
+      </div>
+      <div class="field">
+        <div class="readout"><label for="fx-margin">Middlemen add</label><span class="mono" id="fx-margin-out"></span></div>
+        <input type="range" id="fx-margin" min="10" max="80" step="5" value="35">
+      </div>
+      <div class="field full" style="grid-column:1/-1">
+        <div class="readout"><label for="fx-deliv">Delivery cost to buyer</label><span class="mono" id="fx-deliv-out"></span></div>
+        <input type="range" id="fx-deliv" min="0" max="15" step="0.5" value="4">
+      </div>
+    </div>
+    <div class="chain" aria-live="polite">
+      <div class="row">
+        <div class="cap"><span>Through the mandi chain</span><span class="mono" id="fx-chain-total"></span></div>
+        <div class="bar" id="fx-bar-chain"></div>
+      </div>
+      <div class="row">
+        <div class="cap"><span>Direct from the farm</span><span class="mono" id="fx-direct-total"></span></div>
+        <div class="bar" id="fx-bar-direct"></div>
+      </div>
+      <div class="legend">
+        <span><i class="seg-farm"></i>Farmer receives at mandi</span>
+        <span><i class="seg-mark"></i>Middlemen markup</span>
+        <span><i class="seg-direct"></i>Farmer's direct rate</span>
+        <span><i class="seg-deliv"></i>Delivery</span>
+      </div>
+      <p class="verdict" id="fx-verdict"></p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="listings">
+  <div class="head">
+    <div>
+      <p class="eyebrow">Crops for sale</p>
+      <h2>Fresh from the field</h2>
+      <p class="muted">Every rate shows how far it sits from the market reference. Click a farmer's name to view their profile and ratings.</p>
+    </div>
+  </div>
+  <div class="searchbar">
+    <div class="field">
+      <label for="search-q">Search crop, variety, or farmer</label>
+      <input id="search-q" type="search" placeholder="e.g. Tomato, Nendran, Murugesan...">
+    </div>
+    <div class="field">
+      <label for="search-dist">Filter by district / town</label>
+      <input id="search-dist" type="search" placeholder="e.g. Thanjavur, Erode, Salem...">
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="chips" id="chips" role="group" aria-label="Filter by type"></div>
+    <div class="field">
+      <label for="sort">Sort</label>
+      <select id="sort">
+        <option value="new">Newest first</option>
+        <option value="low">Lowest price</option>
+        <option value="qty">Most quantity</option>
+      </select>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="block" id="sell" data-for="seller">
+  <div class="head">
+    <div>
+      <p class="eyebrow">For farmers</p>
+      <h2>Sell your crop</h2>
+      <p class="muted">Post what you have harvested. Your rate must stay within 10% of the market price.</p>
+    </div>
+  </div>
+  <div class="split">
+    <form class="panel" id="sell-form" novalidate>
+      <div class="grid2">
+        <div class="field">
+          <label for="s-crop">Crop</label>
+          <select id="s-crop"></select>
+        </div>
+        <div class="field">
+          <label for="s-var">Variety</label>
+          <input id="s-var" placeholder="e.g. Nendran, Erode finger">
+        </div>
+        <div class="field">
+          <label for="s-name">Your name</label>
+          <input id="s-name" required>
+        </div>
+        <div class="field">
+          <label for="s-place">Village or district</label>
+          <input id="s-place" required placeholder="e.g. Pollachi, Coimbatore">
+        </div>
+        <div class="field">
+          <label for="s-qty">Quantity (kg)</label>
+          <input id="s-qty" type="number" min="1" step="1" required placeholder="e.g. 500">
+        </div>
+        <div class="field">
+          <label for="s-price">Your rate (₹ per kg)</label>
+          <input id="s-price" type="number" min="1" step="0.5" required>
+          <span class="range-hint" id="s-hint"></span>
+        </div>
+        <div class="field">
+          <label for="s-date">Harvest date</label>
+          <input id="s-date" type="date" required>
+        </div>
+        <div class="field">
+          <label for="s-grade">Grade</label>
+          <select id="s-grade">
+            <option value="A">Grade A (uniform, exportable)</option>
+            <option value="B">Grade B (mixed size, local)</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="s-photo">Photo of your crop</label>
+          <input id="s-photo" type="file" accept="image/*">
+          <img class="preview" id="s-preview" alt="Crop preview">
+        </div>
+        <div class="field full">
+          <label class="check"><input type="checkbox" id="s-export"> Ready for export buyers (sorted, clean, packed)</label>
+        </div>
+      </div>
+      <button class="btn" type="submit">Publish listing</button>
+      <div id="s-msg" role="status"></div>
+    </form>
+
+    <div class="panel">
+      <h3>Tips for faster sales</h3>
+      <ul class="checklist">
+        <li>Take a clear daylight photo of the harvested lot.</li>
+        <li>Keep your rate within ±10% of the mandi reference so buyers trust it immediately.</li>
+        <li>Mention your district clearly so nearby hotels and shops can pick up.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="request" data-for="buyer">
+  <div class="head">
+    <div>
+      <p class="eyebrow">For buyers</p>
+      <h2>Request a quote</h2>
+      <p class="muted">Pick a crop listing and send your quantity and delivery town directly to the farmer.</p>
+    </div>
+  </div>
+  <div class="split">
+    <form class="panel" id="req-form" novalidate>
+      <div class="picked" id="r-picked">Choose a listing to begin.</div>
+      <div class="grid2">
+        <div class="field full">
+          <label for="r-listing">Crop listing</label>
+          <select id="r-listing"></select>
+        </div>
+        <div class="field">
+          <label for="r-name">Your name / business</label>
+          <input id="r-name" required>
+        </div>
+        <div class="field">
+          <label for="r-type">Buyer type</label>
+          <select id="r-type">
+            <option value="household">Household</option>
+            <option value="shop">Small shop / kirana</option>
+            <option value="hotel">Hotel / restaurant</option>
+            <option value="abroad">Buyer abroad (export)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="r-qty">Quantity needed (kg)</label>
+          <input id="r-qty" type="number" min="1" step="1" required>
+        </div>
+        <div class="field">
+          <label for="r-where" id="r-where-l">Delivery town</label>
+          <input id="r-where" required placeholder="e.g. Chennai">
+        </div>
+        <div class="field full">
+          <label for="r-note">Note for farmer (optional)</label>
+          <textarea id="r-note" placeholder="Packing, delivery day, or quality notes"></textarea>
+        </div>
+      </div>
+      <div class="picked" id="r-export" hidden>
+        <strong>Export documents needed:</strong>
+        <ul class="checklist">
+          <li>Importer-Exporter Code (IEC) &amp; APEDA registration</li>
+          <li>Phytosanitary certificate from Plant Quarantine</li>
+          <li>Commercial invoice, packing list, and Certificate of Origin</li>
+        </ul>
+      </div>
+      <button class="btn" type="submit">Send quote request</button>
+      <div id="r-msg" role="status"></div>
+    </form>
+
+    <div class="panel">
+      <h3>Recent quote requests</h3>
+      <ul class="reqs" id="reqs">
+        <li class="muted">No requests yet.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="buyers" data-for="buyer">
+  <div class="head">
+    <div>
+      <p class="eyebrow">Who buys</p>
+      <h2>Built for every scale of order</h2>
+    </div>
+  </div>
+  <div class="buyers">
+    <div class="panel"><span class="k">HOUSEHOLDS</span><h3>Families</h3><p>Fresh harvest at farm-gate rates, split into weekly kitchen quantities.</p></div>
+    <div class="panel"><span class="k">SHOPS</span><h3>Small businesses</h3><p>Direct supply for kirana stores and local fruit &amp; vegetable stalls.</p></div>
+    <div class="panel"><span class="k">HOTELS</span><h3>Hotels and restaurants</h3><p>Standing orders by the week, graded and delivered on a set day.</p></div>
+    <div class="panel"><span class="k">ABROAD</span><h3>Overseas buyers</h3><p>Export-ready lots with photos, grade and papers listed up front.</p></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Buyer</th><th>Typical order</th><th>What they need from the farmer</th></tr></thead>
+      <tbody>
+        <tr><td>Household</td><td class="mono">2 to 10 kg</td><td>Fresh stock, clear photo, delivery slot</td></tr>
+        <tr><td>Small business</td><td class="mono">50 to 500 kg</td><td>Fixed monthly rate, regular supply</td></tr>
+        <tr><td>Hotel or restaurant</td><td class="mono">20 to 200 kg a week</td><td>Grading, washing, fixed delivery day</td></tr>
+        <tr><td>Buyer abroad</td><td class="mono">1 tonne and up</td><td>IEC, APEDA, phytosanitary certificate, packing</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Uzhavan Direct — Farm to Customer Marketplace.</span>
+  <span>Backed by Python &amp; SQLite for persistent accounts, listings, photos, quote requests, and farmer ratings.</span>
+</footer>
+</div>
+
+<dialog class="modal" id="farmer-modal" aria-labelledby="fm-name">
+  <div class="modal-head">
+    <div>
+      <p class="eyebrow">Farmer profile</p>
+      <h2 id="fm-name"></h2>
+      <p class="muted" id="fm-summary"></p>
+    </div>
+    <button type="button" class="btn ghost sm" id="fm-close">Close</button>
+  </div>
+  <h3>Buyer reviews</h3>
+  <ul class="reviews-list" id="fm-reviews"></ul>
+  <form id="review-form" novalidate>
+    <div class="grid2">
+      <div class="field">
+        <label for="rev-name">Your name</label>
+        <input id="rev-name" required>
+      </div>
+      <div class="field">
+        <label for="rev-rating">Rating</label>
+        <select id="rev-rating">
+          <option value="5">5 ★ — Excellent</option>
+          <option value="4">4 ★ — Good</option>
+          <option value="3">3 ★ — Average</option>
+          <option value="2">2 ★ — Poor</option>
+          <option value="1">1 ★ — Very poor</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="rev-comment">Review comment</label>
+        <textarea id="rev-comment" placeholder="Share your experience with quality, packing, or delivery"></textarea>
+      </div>
+    </div>
+    <button class="btn sm" type="submit">Submit review</button>
+    <div id="rev-msg" role="status"></div>
+  </form>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>

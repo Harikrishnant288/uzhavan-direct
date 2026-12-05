@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uzhavan Direct</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@500;700;800&family=Hind+Madurai:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a mandi ledger. A price-fixer opens the page, listings sit in rows of cards, forms follow the farmer's order of work. */
+:root{
+  --bg:#F1F5EE; --surface:#FFFFFF; --ink:#16231B; --muted:#4F5E53; --line:#D3DCCD;
+  --brand:#1E5B3F; --brand-ink:#FFFFFF; --accent:#D9A400; --accent-ink:#2B2000;
+  --good:#1E7A46; --warn:#B3261E; --soft:#E4ECDF;
+  --f-display:'Anek Tamil','Hind Madurai',system-ui,sans-serif;
+  --f-body:'Hind Madurai',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1812; --surface:#16231B; --ink:#E8EFE6; --muted:#A3B5A8; --line:#2A3B2F;
+    --brand:#5BBF8A; --brand-ink:#08140D; --accent:#F0BD2E; --accent-ink:#241A00;
+    --good:#5BBF8A; --warn:#FF8A80; --soft:#1C2D22; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1812; --surface:#16231B; --ink:#E8EFE6; --muted:#A3B5A8; --line:#2A3B2F;
+  --brand:#5BBF8A; --brand-ink:#08140D; --accent:#F0BD2E; --accent-ink:#241A00;
+  --good:#5BBF8A; --warn:#FF8A80; --soft:#1C2D22; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;padding-inline:clamp(16px,4vw,48px)}
+.wrap{max-width:1120px;margin-inline:auto}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.1rem,5.4vw,3.6rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem);font-weight:700}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+
+header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:10px;font-family:var(--f-display);font-weight:800;font-size:1.35rem}
+.brand .ta{font-size:.95rem;font-weight:500;color:var(--muted)}
+nav.links{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:500}
+nav.links a{text-decoration:none;color:var(--ink);padding:4px 0;border-bottom:2px solid transparent}
+nav.links a:hover{border-color:var(--accent)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);padding-block:clamp(28px,5vw,56px);align-items:start}
+.hero .lede{font-size:1.12rem;max-width:34rem;margin-top:16px}
+.hero ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px;max-width:34rem}
+.hero li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:baseline}
+.hero li b{font-family:var(--f-mono);font-size:.8rem;color:var(--brand);border:1.5px solid var(--brand);border-radius:4px;padding:1px 6px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{font:inherit;font-weight:600;border-radius:6px;padding:11px 20px;border:2px solid var(--brand);background:var(--brand);color:var(--brand-ink);cursor:pointer;text-decoration:none;display:inline-block;min-height:44px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--brand)}
+.btn.sm{padding:8px 14px;min-height:38px;font-size:.92rem}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2.5vw,26px)}
+.fixer h2{font-size:1.3rem}
+.field{display:grid;gap:6px;min-width:0}
+.field label,.field .lab{font-size:.85rem;font-weight:600}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:9px 11px;min-height:42px;width:100%;min-width:0}
+input[type=range]{padding:0;min-height:30px;accent-color:var(--brand);background:transparent;border:0}
+input[type=file]{padding:8px}
+textarea{min-height:76px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fixer .grid2{margin-top:14px}
+.readout{display:flex;justify-content:space-between;gap:10px;font-size:.85rem}
+.chain{margin-top:20px;display:grid;gap:14px}
+.chain .row{display:grid;gap:6px}
+.chain .cap{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;font-weight:600;flex-wrap:wrap}
+.bar{display:flex;height:30px;border-radius:5px;overflow:hidden;background:var(--soft)}
+.bar span{display:block;height:100%;min-width:0;transition:width .25s}
+.seg-farm{background:var(--muted)}
+.seg-mark{background:repeating-linear-gradient(45deg,var(--warn) 0 6px,transparent 6px 11px);outline:1.5px solid var(--warn);outline-offset:-1.5px}
+.seg-direct{background:var(--brand)}
+.seg-deliv{background:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.verdict{border-left:4px solid var(--accent);padding:6px 0 6px 14px;font-size:.98rem}
+.note{font-size:.82rem;color:var(--muted)}
+
+section.block{padding-block:clamp(28px,5vw,52px);border-top:1px solid var(--line)}
+.block > .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 24px;margin-bottom:22px}
+.block > .head p{max-width:36rem;margin-top:8px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:.9rem;font-weight:500;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.toolbar .field{margin-left:auto;grid-auto-flow:column;align-items:center;gap:8px}
+.toolbar select{width:auto}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pic{aspect-ratio:4/3;max-width:100%;background:hsl(var(--h) 42% 36%);color:#fff;display:flex;align-items:flex-end;padding:12px;position:relative;overflow:hidden}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic .tn{font-family:var(--f-display);font-weight:800;font-size:1.5rem;position:relative;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.tags{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--surface);color:var(--ink);border-radius:4px;padding:2px 7px}
+.tag.exp{background:var(--accent);color:var(--accent-ink)}
+.card .body{padding:14px 16px 16px;display:grid;gap:10px;flex:1;align-content:start}
+.card h3{overflow-wrap:anywhere}
+.card .who{font-size:.88rem;color:var(--muted)}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price .p{font-family:var(--f-mono);font-weight:500;font-size:1.55rem}
+.price .u{font-size:.85rem;color:var(--muted)}
+.vs{font-family:var(--f-mono);font-size:.82rem}
+.vs.up{color:var(--warn)} .vs.down{color:var(--good)}
+.facts{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;color:var(--muted)}
+.card .btn{margin-top:auto;justify-self:start}
+.empty{padding:28px;border:1.5px dashed var(--line);border-radius:10px;text-align:center;color:var(--muted)}
+
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(18px,3vw,36px);align-items:start}
+form .grid2{margin-bottom:14px}
+form .full{grid-column:1/-1}
+.range-hint{font-size:.82rem;font-family:var(--f-mono)}
+.range-hint.bad{color:var(--warn)}
+.check{display:flex;gap:10px;align-items:center;font-weight:500}
+.check input{width:20px;height:20px;min-height:0;accent-color:var(--brand)}
+.preview{max-width:100%;aspect-ratio:4/3;border-radius:8px;object-fit:cover;display:none;margin-top:8px}
+.msg{margin-top:12px;padding:10px 14px;border-radius:6px;background:var(--soft);font-size:.92rem}
+.msg.bad{background:transparent;border:1.5px solid var(--warn);color:var(--warn)}
+.picked{background:var(--soft);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:.95rem}
+.checklist{margin:8px 0 0;padding-left:20px;font-size:.9rem}
+.reqs{display:grid;gap:10px;margin-top:16px;padding:0;list-style:none}
+.reqs li{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--surface);font-size:.92rem}
+.reqs b{font-weight:600}
+
+.buyers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.buyers .panel{display:grid;gap:8px;align-content:start}
+.buyers .k{font-family:var(--f-mono);font-size:.78rem;color:var(--brand)}
+.buyers p{font-size:.95rem}
+.table-wrap{overflow-x:auto;margin-top:26px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+footer{padding-block:28px 40px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted);display:grid;gap:6px}
+
+@media (max-width:820px){
+  .hero,.split{grid-template-columns:minmax(0,1fr)}
+  .toolbar .field{margin-left:0}
+}
+@media (max-width:520px){
+  .grid2{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- login and role screens ---------- */
+[hidden]{display:none!important}
+.gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding-block:32px}
+.gate-card{width:100%;max-width:420px;display:grid;gap:14px}
+.gate-card.wide{max-width:760px}
+.gate h1{font-size:clamp(1.8rem,5vw,2.4rem)}
+.gate h1:focus{outline:none}
+.gate form{display:grid;gap:14px;margin-top:4px}
+.linkbtn{font:inherit;background:none;border:0;color:var(--brand);text-decoration:underline;cursor:pointer;padding:4px;min-height:36px;font-weight:600}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:6px}
+.role{font:inherit;text-align:left;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:22px;display:grid;gap:8px;cursor:pointer;align-content:start}
+.role:hover{border-color:var(--brand)}
+.role b{font-family:var(--f-display);font-size:1.45rem;font-weight:800}
+.role .k{font-family:var(--f-mono);font-size:.78rem;color:var(--brand)}
+.role .tam{color:var(--muted);font-size:.95rem}
+.userbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:.9rem}
+.badge{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:2px 8px;font-weight:600;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+[data-role="seller"] [data-for="buyer"],[data-role="buyer"] [data-for="seller"]{display:none!important}
+@media (max-width:620px){.roles{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<body>
+<div class="gate" id="gate-auth">
+  <div class="panel gate-card">
+    <div class="brand">Uzhavan Direct <span class="ta">உழவன்</span></div>
+    <h1 id="a-title" tabindex="-1">Log in</h1>
+    <p class="muted" id="a-sub">Farm to buyer, no middleman.</p>
+    <form id="auth-form" novalidate>
+      <div class="field" id="a-name-f" hidden><label for="a-name">Your name</label><input id="a-name" autocomplete="name" placeholder="e.g. K. Murugesan"></div>
+      <div class="field"><label for="a-mobile">Mobile number</label><input id="a-mobile" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit number"></div>
+      <div class="field"><label for="a-pass">Password</label><input id="a-pass" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
+      <button class="btn" type="submit" id="a-submit">Log in</button>
+      <div id="a-msg" role="status"></div>
+    </form>
+    <p class="note"><span id="a-switch-q">New here?</span> <button type="button" class="linkbtn" id="a-switch">Create an account</button></p>
+    <p class="note">Prototype: accounts stay in this browser only. There is no server yet.</p>
+  </div>
+</div>
+
+<div class="gate" id="gate-role" hidden>
+  <div class="gate-card wide">
+    <p class="eyebrow">Welcome, <span id="role-hello"></span></p>
+    <h1 tabindex="-1" id="role-title">How will you use Uzhavan Direct?</h1>
+    <div class="roles">
+      <button class="role" type="button" data-pick="seller">
+        <span class="k">SELLER</span><span class="tam">விவசாயி / விற்பவர்</span>
+        <b>I am a Seller</b>
+        <span>List my crop with a photo, fix my rate and see what buyers pay through the mandi chain.</span>
+      </button>
+      <button class="role" type="button" data-pick="buyer">
+        <span class="k">BUYER</span><span class="tam">வாங்குபவர்</span>
+        <b>I am a Buyer</b>
+        <span>Browse crops straight from the farm and send a quote request. Export buyers see the papers needed.</span>
+      </button>
+    </div>
+    <p><button type="button" class="linkbtn" id="role-logout">Log out</button></p>
+  </div>
+</div>
+
+<div class="wrap" id="app" hidden>
+
+<header class="top">
+  <div class="brand">Uzhavan Direct <span class="ta">உழவன்</span></div>
+  <nav class="links" aria-label="Sections">
+    <a href="#fixer" data-for="seller">Price fixer</a>
+    <a href="#listings">Crops for sale</a>
+    <a href="#sell" data-for="seller">Sell your crop</a>
+    <a href="#request" data-for="buyer">Request a quote</a>
+    <a href="#buyers" data-for="buyer">Who buys</a>
+  </nav>
+  <div class="userbar">
+    <span id="ub-name"></span><span class="badge" id="ub-role"></span>
+    <button class="btn ghost sm" type="button" id="ub-switch">Switch role</button>
+    <button class="btn ghost sm" type="button" id="ub-logout">Log out</button>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="fixer" data-for="seller">
+  <div>
+    <p class="eyebrow">Farm to buyer, no middleman</p>
+    <h1>Show your crop. Fix your rate. Sell straight.</h1>
+    <p class="lede">Farmers list their harvest with photos and set their own price within a band around the market rate. Households, small shops, hotels and buyers abroad order from the farm.</p>
+    <ul>
+      <li><b>1</b><span>Farmer posts the crop, quantity and a photo.</span></li>
+      <li><b>2</b><span>The rate must stay within 10% of the market price, so buyers trust it.</span></li>
+      <li><b>3</b><span>Buyers send a request. Export buyers see the papers they need.</span></li>
+    </ul>
+    <div class="cta-row">
+      <a class="btn" href="#sell">List my crop</a>
+      <a class="btn ghost" href="#listings">Browse crops</a>
+    </div>
+  </div>
+
+  <div class="panel fixer" aria-labelledby="fixer-h">
+    <h2 id="fixer-h">What does skipping the middleman change?</h2>
+    <p class="note" style="margin-top:6px">Move the sliders to compare one kilogram sold through the mandi chain with one sold direct.</p>
+    <div class="grid2">
+      <div class="field">
+        <label for="fx-crop">Crop</label>
+        <select id="fx-crop"></select>
+      </div>
+      <div class="field">
+        <span class="lab">Market reference</span>
+        <div class="mono" id="fx-ref" style="padding:9px 0;font-size:1.1rem"></div>
+      </div>
+      <div class="field">
+        <div class="readout"><label for="fx-price">Farmer's rate</label><span class="mono" id="fx-price-out"></span></div>
+        <input type="range" id="fx-price">
+      </div>
+      <div class="field">
+        <div class="readout"><label for="fx-margin">Middlemen add</label><span class="mono" id="fx-margin-out"></span></div>
+        <input type="range" id="fx-margin" min="10" max="80" step="5" value="35">
+      </div>
+      <div class="field full" style="grid-column:1/-1">
+        <div class="readout"><label for="fx-deliv">Delivery cost to buyer</label><span class="mono" id="fx-deliv-out"></span></div>
+        <input type="range" id="fx-deliv" min="0" max="15" step="0.5" value="4">
+      </div>
+    </div>
+    <div class="chain" aria-live="polite">
+      <div class="row">
+        <div class="cap"><span>Through the mandi chain</span><span class="mono" id="fx-chain-total"></span></div>
+        <div class="bar" id="fx-bar-chain"></div>
+      </div>
+      <div class="row">
+        <div class="cap"><span>Direct from the farm</span><span class="mono" id="fx-direct-total"></span></div>
+        <div class="bar" id="fx-bar-direct"></div>
+      </div>
+      <div class="legend">
+        <span><i class="seg-farm"></i>Farmer receives at mandi</span>
+        <span><i class="seg-mark"></i>Middlemen markup</span>
+        <span><i class="seg-direct"></i>Farmer's direct rate</span>
+        <span><i class="seg-deliv"></i>Delivery</span>
+      </div>
+      <p class="verdict" id="fx-verdict"></p>
+      <p class="note">Market references and the markup slider are sample values for this demo. A live version would read eNAM or Agmarknet mandi prices.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="listings">
+  <div class="head">
+    <div>
+      <p class="eyebrow">Crops for sale</p>
+      <h2>Fresh from the field</h2>
+      <p class="muted">Every rate shows how far it sits from the market reference. Listings marked Example are sample data.</p>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="chips" id="chips" role="group" aria-label="Filter by type"></div>
+    <div class="field">
+      <label for="sort">Sort</label>
+      <select id="sort">
+        <option value="new">Newest first</option>
+        <option value="low">Lowest price</option>
+        <option value="qty">Most quantity</option>
+      </select>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="block" id="sell" data-for="seller">
+  <div class="head">
+    <div>
+      <p class="eyebrow">For farmers</p>
+      <h2>Sell your crop</h2>
+      <p class="muted">Add a clear photo, say how much you have, and set your rate. The form shows the allowed range for your crop.</p>
+    </div>
+  </div>
+  <div class="split">
+    <form class="panel" id="sell-form" novalidate>
+      <div class="grid2">
+        <div class="field"><label for="s-name">Your name</label><input id="s-name" required placeholder="e.g. K. Murugesan"></div>
+        <div class="field"><label for="s-place">Village and district</label><input id="s-place" required placeholder="e.g. Anaimalai, Coimbatore"></div>
+        <div class="field"><label for="s-crop">Crop</label><select id="s-crop"></select></div>
+        <div class="field"><label for="s-var">Variety</label><input id="s-var" placeholder="e.g. Hybrid, Nendran"></div>
+        <div class="field"><label for="s-qty">Quantity available (kg)</label><input id="s-qty" type="number" min="1" step="1" required></div>
+        <div class="field">
+          <label for="s-price">Your rate (₹ per kg)</label>
+          <input id="s-price" type="number" min="0" step="0.5" required>
+          <span class="range-hint" id="s-hint"></span>
+        </div>
+        <div class="field"><label for="s-date">Harvest date</label><input id="s-date" type="date" required></div>
+        <div class="field"><label for="s-grade">Grade</label>
+          <select id="s-grade"><option>A</option><option>B</option><option>C</option></select>
+        </div>
+        <div class="field full">
+          <label for="s-photo">Photo of the crop</label>
+          <input id="s-photo" type="file" accept="image/*">
+          <img id="s-preview" class="preview" alt="Preview of the chosen crop photo">
+        </div>
+        <div class="field full">
+          <label class="check"><input type="checkbox" id="s-export"> I can pack and ship this for export</label>
+        </div>
+      </div>
+      <button class="btn" type="submit">Publish listing</button>
+      <div id="s-msg" role="status"></div>
+    </form>
+    <aside class="panel">
+      <h3>How to set a fair rate</h3>
+      <p style="margin-top:10px">The market reference is the mandi rate for the crop today. You can price from 10% below to 10% above it.</p>
+      <p style="margin-top:10px">Go higher for clean grading, a fresh harvest or export packing. Go lower to move a large lot quickly.</p>
+      <p class="note" style="margin-top:14px">Listings live on this page only until a server is added, so they clear when you reload.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="block" id="request" data-for="buyer">
+  <div class="head">
+    <div>
+      <p class="eyebrow">For buyers</p>
+      <h2>Request a quote</h2>
+      <p class="muted">Pick a crop above with Request quote, or choose one here. State how much you need and where it should go.</p>
+    </div>
+  </div>
+  <div class="split">
+    <form class="panel" id="req-form" novalidate>
+      <div class="picked" id="r-picked">Choose a listing to begin.</div>
+      <div class="grid2">
+        <div class="field full">
+          <label for="r-listing">Listing</label>
+          <select id="r-listing"></select>
+        </div>
+        <div class="field"><label for="r-type">You are a</label>
+          <select id="r-type">
+            <option value="home">Household customer</option>
+            <option value="shop">Small business or shop</option>
+            <option value="hotel">Hotel or restaurant</option>
+            <option value="abroad">Buyer abroad</option>
+          </select>
+        </div>
+        <div class="field"><label for="r-name">Name or business</label><input id="r-name" required></div>
+        <div class="field"><label for="r-qty">Quantity needed (kg)</label><input id="r-qty" type="number" min="1" step="1" required></div>
+        <div class="field"><label for="r-where" id="r-where-l">Delivery town</label><input id="r-where" required></div>
+        <div class="field full"><label for="r-note">Note to the farmer</label><textarea id="r-note" placeholder="Packing, frequency, standing order"></textarea></div>
+      </div>
+      <div id="r-export" class="msg" hidden>
+        <b>Export papers to arrange</b>
+        <ul class="checklist">
+          <li>Importer Exporter Code (IEC) for the exporting side</li>
+          <li>APEDA registration for fresh produce</li>
+          <li>Phytosanitary certificate for the shipment</li>
+          <li>An agreed shipping term such as FOB or CIF</li>
+        </ul>
+      </div>
+      <button class="btn" type="submit" style="margin-top:14px">Save request</button>
+      <div id="r-msg" role="status"></div>
+    </form>
+    <div>
+      <h3>Requests this session</h3>
+      <ul class="reqs" id="reqs"><li class="muted">No requests yet.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="buyers" data-for="buyer">
+  <div class="head">
+    <div>
+      <p class="eyebrow">Who buys</p>
+      <h2>Four kinds of buyer, one farm</h2>
+    </div>
+  </div>
+  <div class="buyers">
+    <div class="panel"><span class="k">HOUSEHOLDS</span><h3>Families</h3><p>Small weekly boxes from a farm they can see, at a rate close to the farm gate.</p></div>
+    <div class="panel"><span class="k">SMALL BUSINESS</span><h3>Shops and vendors</h3><p>Bulk lots in 50 to 500 kg, with a steady rate agreed for the month.</p></div>
+    <div class="panel"><span class="k">HOTELS</span><h3>Hotels and restaurants</h3><p>Standing orders by the week, graded and delivered on a set day.</p></div>
+    <div class="panel"><span class="k">ABROAD</span><h3>Overseas buyers</h3><p>Export-ready lots with photos, grade and papers listed up front.</p></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Buyer</th><th>Typical order</th><th>What they need from the farmer</th></tr></thead>
+      <tbody>
+        <tr><td>Household</td><td class="mono">2 to 10 kg</td><td>Fresh stock, clear photo, delivery slot</td></tr>
+        <tr><td>Small business</td><td class="mono">50 to 500 kg</td><td>Fixed monthly rate, regular supply</td></tr>
+        <tr><td>Hotel or restaurant</td><td class="mono">20 to 200 kg a week</td><td>Grading, washing, fixed delivery day</td></tr>
+        <tr><td>Buyer abroad</td><td class="mono">1 tonne and up</td><td>IEC, APEDA, phytosanitary certificate, packing</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Uzhavan Direct is a working prototype. Sample crops, farmers and prices are made up for the demo.</span>
+  <span>Requests and listings are kept on this page only. Connecting a database and live mandi prices is the next build step.</span>
+</footer>
+</div>
+
+<script>
+/* pure:start */
+var BAND = 0.10;
+var CROPS = [
+  {id:'tomato',  name:'Tomato',      ta:'தக்காளி',        ref:22,  cat:'Vegetables', hue:8},
+  {id:'onion',   name:'Onion',       ta:'வெங்காயம்',      ref:30,  cat:'Vegetables', hue:330},
+  {id:'moringa', name:'Moringa',     ta:'முருங்கைக்காய்', ref:40,  cat:'Vegetables', hue:128},
+  {id:'banana',  name:'Banana',      ta:'வாழைப்பழம்',     ref:42,  cat:'Fruit',      hue:46},
+  {id:'ponni',   name:'Ponni rice',  ta:'அரிசி',          ref:48,  cat:'Grains',     hue:36},
+  {id:'groundnut',name:'Groundnut',  ta:'நிலக்கடலை',      ref:85,  cat:'Grains',     hue:24},
+  {id:'turmeric',name:'Turmeric',    ta:'மஞ்சள்',         ref:130, cat:'Spices',     hue:42}
+];
+function cropById(id){ for (var i=0;i<CROPS.length;i++){ if (CROPS[i].id===id) return CROPS[i]; } return null; }
+function priceStatus(price, ref){
+  var pct = (price - ref) / ref * 100;
+  var min = ref * (1 - BAND), max = ref * (1 + BAND);
+  return { pct: pct, min: min, max: max, inBand: price >= min - 1e-9 && price <= max + 1e-9 };
+}
+function chainCompare(ref, directPrice, marginPct, delivery){
+  var chainTotal = ref * (1 + marginPct / 100);
+  var markup = chainTotal - ref;
+  var directTotal = directPrice + delivery;
+  var scale = Math.max(chainTotal, directTotal);
+  return {
+    chainTotal: chainTotal, markup: markup, directTotal: directTotal,
+    farmerGain: directPrice - ref,
+    buyerSaving: chainTotal - directTotal,
+    w: {
+      farm: ref / scale * 100, mark: markup / scale * 100,
+      direct: directPrice / scale * 100, deliv: delivery / scale * 100
+    }
+  };
+}
+function totalCost(qty, price){ return Math.round(qty * price * 100) / 100; }
+/* pure:end */
+
+(function(){
+  var inr = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2});
+  var inr0 = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
+  function $(id){ return document.getElementById(id); }
+  function h(tag, attrs, kids){
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs){
+      if (k==='class') e.className = attrs[k]; else if (k==='text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]);
+    }
+    (kids||[]).forEach(function(c){ if (c) e.appendChild(typeof c==='string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function daysAgo(n){ var d = new Date(); d.setDate(d.getDate()-n); return d; }
+  function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function fmtDate(s){ var p = s.split('-'); var d = new Date(+p[0], +p[1]-1, +p[2]); return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'}); }
+
+  /* ---------- state ---------- */
+  var seq = 0;
+  var listings = [
+    {crop:'tomato',  variety:'Hybrid',        farmer:'K. Murugesan', place:'Pollachi, Coimbatore', qty:850,  price:21,   date:iso(daysAgo(1)), grade:'A', exp:false, ex:true},
+    {crop:'banana',  variety:'Nendran',       farmer:'S. Lakshmi',   place:'Thanjavur',            qty:1200, price:44.5, date:iso(daysAgo(2)), grade:'A', exp:true,  ex:true},
+    {crop:'turmeric',variety:'Erode finger',  farmer:'R. Palanisamy',place:'Erode',                qty:600,  price:136,  date:iso(daysAgo(6)), grade:'A', exp:true,  ex:true},
+    {crop:'onion',   variety:'Small (sambar)',farmer:'A. Karthik',   place:'Perambalur',           qty:2000, price:29,   date:iso(daysAgo(3)), grade:'B', exp:false, ex:true},
+    {crop:'moringa', variety:'PKM 1',         farmer:'M. Selvi',     place:'Dindigul',             qty:300,  price:38,   date:iso(daysAgo(1)), grade:'A', exp:true,  ex:true},
+    {crop:'ponni',   variety:'Raw ponni',     farmer:'P. Govindan',  place:'Thanjavur',            qty:5000, price:46.5, date:iso(daysAgo(9)), grade:'A', exp:false, ex:true},
+    {crop:'groundnut',variety:'TMV 7, shelled',farmer:'V. Anbu',    place:'Salem',                qty:900,  price:88,   date:iso(daysAgo(5)), grade:'B', exp:true,  ex:true}
+  ].map(function(l){ l.id = ++seq; return l; });
+  var requests = [];
+  var filter = 'All';
+  var photoData = '';
+
+  /* ---------- price fixer ---------- */
+  var fxCrop = $('fx-crop'), fxPrice = $('fx-price'), fxMargin = $('fx-margin'), fxDeliv = $('fx-deliv');
+  CROPS.forEach(function(c){ fxCrop.appendChild(h('option',{value:c.id,text:c.name+' ('+c.ta+')'})); });
+  function seg(cls, w){ var s = h('span',{class:cls}); s.style.width = Math.max(0,w)+'%'; return s; }
+  function setBar(id, parts){ var b = $(id); b.textContent=''; parts.forEach(function(p){ b.appendChild(seg(p[0],p[1])); }); }
+  function fxSetRange(){
+    var c = cropById(fxCrop.value), st = priceStatus(c.ref, c.ref);
+    fxPrice.min = st.min.toFixed(1); fxPrice.max = st.max.toFixed(1); fxPrice.step = 0.5;
+    fxPrice.value = c.ref;
+    $('fx-ref').textContent = inr.format(c.ref)+' per kg';
+    fxUpdate();
+  }
+  function fxUpdate(){
+    var c = cropById(fxCrop.value);
+    var p = parseFloat(fxPrice.value), m = parseFloat(fxMargin.value), d = parseFloat(fxDeliv.value);
+    var r = chainCompare(c.ref, p, m, d), st = priceStatus(p, c.ref);
+    $('fx-price-out').textContent = inr.format(p)+' ('+(st.pct>=0?'+':'')+st.pct.toFixed(1)+'%)';
+    $('fx-margin-out').textContent = '+'+m+'%';
+    $('fx-deliv-out').textContent = inr.format(d);
+    $('fx-chain-total').textContent = 'Buyer pays '+inr.format(r.chainTotal);
+    $('fx-direct-total').textContent = 'Buyer pays '+inr.format(r.directTotal);
+    setBar('fx-bar-chain', [['seg-farm',r.w.farm],['seg-mark',r.w.mark]]);
+    setBar('fx-bar-direct',[['seg-direct',r.w.direct],['seg-deliv',r.w.deliv]]);
+    var fg = r.farmerGain, bs = r.buyerSaving;
+    var a = fg >= 0 ? 'The farmer earns '+inr.format(fg)+' more per kg' : 'The farmer accepts '+inr.format(-fg)+' less per kg';
+    var b = bs >= 0 ? 'the buyer pays '+inr.format(bs)+' less.' : 'the buyer pays '+inr.format(-bs)+' more.';
+    $('fx-verdict').textContent = a+' and '+b;
+  }
+  fxCrop.addEventListener('change', fxSetRange);
+  [fxPrice,fxMargin,fxDeliv].forEach(function(e){ e.addEventListener('input', fxUpdate); });
+
+  /* ---------- listings ---------- */
+  var cats = ['All','Vegetables','Fruit','Grains','Spices','Export-ready'];
+  function renderChips(){
+    var box = $('chips'); box.textContent='';
+    cats.forEach(function(c){
+      var b = h('button',{class:'chip',type:'button','aria-pressed':String(c===filter),text:c});
+      b.addEventListener('click', function(){ filter = c; renderChips(); renderCards(); });
+      box.appendChild(b);
+    });
+  }
+  function visible(){
+    var out = listings.filter(function(l){
+      if (filter==='All') return true;
+      if (filter==='Export-ready') return l.exp;
+      return cropById(l.crop).cat===filter;
+    });
+    var s = $('sort').value;
+    out.sort(function(a,b){
+      if (s==='low') return a.price-b.price;
+      if (s==='qty') return b.qty-a.qty;
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return b.id - a.id;
+    });
+    return out;
+  }
+  function renderCards(){
+    var box = $('cards'); box.textContent='';
+    var list = visible();
+    if (!list.length){ box.appendChild(h('div',{class:'empty',text:'No crops in this group yet. Farmers can add one below.'})); return; }
+    list.forEach(function(l){
+      var c = cropById(l.crop), st = priceStatus(l.price, c.ref);
+      var pic = h('div',{class:'pic'});
+      pic.style.setProperty('--h', c.hue);
+      if (l.photo){ var im = h('img',{alt:c.name+' from '+l.farmer,loading:'lazy'}); im.src = l.photo; pic.appendChild(im); }
+      var tags = h('div',{class:'tags'});
+      if (l.ex) tags.appendChild(h('span',{class:'tag',text:'Example'}));
+      if (l.exp) tags.appendChild(h('span',{class:'tag exp',text:'Export-ready'}));
+      pic.appendChild(tags);
+      pic.appendChild(h('span',{class:'tn',text:c.ta}));
+      var vs = h('span',{class:'vs '+(st.pct>0?'up':'down'),text:(st.pct>=0?'+':'')+st.pct.toFixed(1)+'% vs market '+inr.format(c.ref)});
+      var btn = h('button',{class:'btn sm',type:'button',text:'Request quote'});
+      btn.addEventListener('click', function(){ pick(l.id, true); });
+      var body = h('div',{class:'body'},[
+        h('h3',{text:c.name+(l.variety?' · '+l.variety:'')}),
+        h('p',{class:'who',text:l.farmer+', '+l.place}),
+        h('div',{class:'price'},[h('span',{class:'p',text:inr.format(l.price)}),h('span',{class:'u',text:'per kg'})]),
+        vs,
+        h('div',{class:'facts'},[
+          h('span',{class:'mono',text:l.qty.toLocaleString('en-IN')+' kg'}),
+          h('span',{text:'Grade '+l.grade}),
+          h('span',{text:'Harvested '+fmtDate(l.date)})
+        ]),
+        btn
+      ]);
+      box.appendChild(h('article',{class:'card'},[pic,body]));
+    });
+  }
+  $('sort').addEventListener('change', renderCards);
+
+  /* ---------- sell form ---------- */
+  var sCrop = $('s-crop'), sPrice = $('s-price');
+  CROPS.forEach(function(c){ sCrop.appendChild(h('option',{value:c.id,text:c.name+' ('+c.ta+')'})); });
+  $('s-date').value = iso(new Date());
+  function sHint(){
+    var c = cropById(sCrop.value), st = priceStatus(c.ref, c.ref), el = $('s-hint');
+    var v = parseFloat(sPrice.value);
+    el.textContent = 'Allowed '+inr.format(st.min)+' to '+inr.format(st.max)+' (market '+inr.format(c.ref)+')';
+    el.className = 'range-hint' + (!isNaN(v) && !priceStatus(v,c.ref).inBand ? ' bad' : '');
+  }
+  sCrop.addEventListener('change', function(){ sPrice.value=''; sHint(); });
+  sPrice.addEventListener('input', sHint);
+  $('s-photo').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0], pv = $('s-preview');
+    photoData = ''; pv.style.display='none';
+    if (!f) return;
+    if (!/^image\//.test(f.type) || f.size > 4*1024*1024){
+      say('s-msg','Choose an image file under 4 MB.',true); e.target.value=''; return;
+    }
+    var rd = new FileReader();
+    rd.onload = function(){ photoData = rd.result; pv.src = photoData; pv.style.display='block'; };
+    rd.readAsDataURL(f);
+  });
+  function say(id, text, bad){
+    var box = $(id); box.textContent='';
+    if (text) box.appendChild(h('div',{class:'msg'+(bad?' bad':''),text:text}));
+  }
+  $('sell-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var c = cropById(sCrop.value);
+    var name = $('s-name').value.trim(), place = $('s-place').value.trim();
+    var qty = parseFloat($('s-qty').value), price = parseFloat(sPrice.value);
+    if (!name || !place || !($('s-date').value) || !(qty>0) || isNaN(price)){
+      say('s-msg','Fill in your name, place, quantity, rate and harvest date.',true); return;
+    }
+    var st = priceStatus(price, c.ref);
+    if (!st.inBand){
+      say('s-msg','Your rate is '+Math.abs(st.pct).toFixed(1)+'% '+(st.pct>0?'above':'below')+' the market price. Choose a rate between '+inr.format(st.min)+' and '+inr.format(st.max)+'.',true); return;
+    }
+    var l = {id:++seq,crop:c.id,variety:$('s-var').value.trim(),farmer:name,place:place,qty:qty,price:price,
+             date:$('s-date').value,grade:$('s-grade').value,exp:$('s-export').checked,ex:false,photo:photoData};
+    listings.unshift(l);
+    renderCards(); fillListingSelect(); pick(l.id,false);
+    say('s-msg','Published. Your listing is now first in Crops for sale.');
+    e.target.reset(); $('s-date').value = iso(new Date()); $('s-preview').style.display='none'; photoData=''; sHint();
+  });
+
+  /* ---------- request form ---------- */
+  var rList = $('r-listing');
+  function fillListingSelect(keep){
+    var cur = keep || rList.value;
+    rList.textContent='';
+    listings.forEach(function(l){
+      var c = cropById(l.crop);
+      rList.appendChild(h('option',{value:String(l.id),text:c.name+' · '+l.farmer+' · '+inr.format(l.price)+'/kg'}));
+    });
+    if (cur) rList.value = String(cur);
+    showPicked();
+  }
+  function current(){ var id = +rList.value; for (var i=0;i<listings.length;i++) if (listings[i].id===id) return listings[i]; return null; }
+  function showPicked(){
+    var l = current(), box = $('r-picked');
+    if (!l){ box.textContent='Choose a listing to begin.'; return; }
+    var c = cropById(l.crop);
+    box.textContent = c.name+' from '+l.farmer+', '+l.place+'. '+l.qty.toLocaleString('en-IN')+' kg at '+inr.format(l.price)+' per kg.';
+  }
+  function pick(id, scroll){
+    rList.value = String(id); showPicked();
+    if (scroll) $('request').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto':'smooth'});
+  }
+  rList.addEventListener('change', showPicked);
+  $('r-type').addEventListener('change', function(){
+    var ab = this.value==='abroad';
+    $('r-export').hidden = !ab;
+    $('r-where-l').textContent = ab ? 'Destination country and port' : 'Delivery town';
+  });
+  $('req-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var l = current(), qty = parseFloat($('r-qty').value), name = $('r-name').value.trim(), where = $('r-where').value.trim();
+    if (!l || !name || !where || !(qty>0)){ say('r-msg','Fill in your name, quantity and where it should go.',true); return; }
+    if (qty > l.qty){ say('r-msg','This farmer has '+l.qty.toLocaleString('en-IN')+' kg. Ask for that much or less.',true); return; }
+    var c = cropById(l.crop), typeLabel = $('r-type').selectedOptions[0].textContent;
+    var total = totalCost(qty, l.price);
+    var li = h('li',null,[
+      h('b',{text:name+' ('+typeLabel+')'}),
+      document.createTextNode(' asks for '+qty.toLocaleString('en-IN')+' kg of '+c.name+' from '+l.farmer+', to '+where+'. Crop value at the farmer\'s rate: '+inr0.format(total)+', before delivery.')
+    ]);
+    if (!requests.length) $('reqs').textContent='';
+    requests.unshift(li); $('reqs').insertBefore(li,$('reqs').firstChild);
+    say('r-msg','Saved on this page. It is not sent to the farmer yet, because the prototype has no server.');
+    $('r-qty').value=''; $('r-note').value='';
+  });
+
+  /* ---------- init ---------- */
+  fxSetRange(); renderChips(); renderCards(); fillListingSelect(); sHint();
+})();
+</script>
+
+<script>
+/* ---------- login, role choice ---------- */
+(function(){
+  function $(id){ return document.getElementById(id); }
+  var KEY_ACC = 'ud_accounts', KEY_SES = 'ud_session';
+  var canHash = !!(window.crypto && crypto.subtle && window.TextEncoder);
+  var mem = {accounts:{}, session:null};
+  var mode = 'login';
+  var user = null;
+
+  function load(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
+  function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function drop(k){ try { localStorage.removeItem(k); } catch(e){} }
+  function accounts(){ return load(KEY_ACC) || mem.accounts; }
+  function putAccounts(a){ mem.accounts = a; if (canHash) save(KEY_ACC, a); }
+
+  function hash(salt, pw){
+    if (!canHash) return Promise.resolve(salt + ':' + pw);
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pw)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+    });
+  }
+  function salt(){
+    var a = new Uint8Array(8);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else for (var i=0;i<8;i++) a[i] = Math.floor(Math.random()*256);
+    return Array.prototype.map.call(a, function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+  }
+
+  function say(text, bad){
+    var box = $('a-msg'); box.textContent = '';
+    if (!text) return;
+    var d = document.createElement('div'); d.className = 'msg' + (bad ? ' bad' : ''); d.textContent = text; box.appendChild(d);
+  }
+  function setMode(m){
+    mode = m;
+    var signup = m === 'signup';
+    $('a-title').textContent = signup ? 'Create your account' : 'Log in';
+    $('a-submit').textContent = signup ? 'Create account' : 'Log in';
+    $('a-name-f').hidden = !signup;
+    $('a-switch-q').textContent = signup ? 'Already have an account?' : 'New here?';
+    $('a-switch').textContent = signup ? 'Log in' : 'Create an account';
+    $('a-pass').setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
+    say('');
+  }
+
+  function showScreen(which){
+    $('gate-auth').hidden = which !== 'auth';
+    $('gate-role').hidden = which !== 'role';
+    $('app').hidden = which !== 'app';
+    window.scrollTo(0, 0);
+    var f = which === 'auth' ? $('a-title') : which === 'role' ? $('role-title') : null;
+    if (f) f.focus({preventScroll:true});
+  }
+  function prefill(){
+    if (!user) return;
+    if (!$('s-name').value) $('s-name').value = user.name;
+    if (!$('r-name').value) $('r-name').value = user.name;
+  }
+  function enter(role){
+    user.role = role;
+    save(KEY_SES, user); mem.session = user;
+    document.body.setAttribute('data-role', role);
+    $('ub-name').textContent = user.name;
+    $('ub-role').textContent = role === 'seller' ? 'Seller' : 'Buyer';
+    prefill();
+    showScreen('app');
+    var first = document.querySelector(role === 'seller' ? '#fixer' : '#listings');
+    if (first && first.scrollIntoView) first.scrollIntoView();
+  }
+  function chooseRole(){
+    $('role-hello').textContent = user.name;
+    document.body.removeAttribute('data-role');
+    showScreen('role');
+  }
+  function logout(){
+    user = null; mem.session = null; drop(KEY_SES);
+    document.body.removeAttribute('data-role');
+    $('auth-form').reset(); setMode('login');
+    showScreen('auth');
+  }
+
+  $('a-switch').addEventListener('click', function(){ setMode(mode === 'login' ? 'signup' : 'login'); });
+  $('auth-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var mobile = $('a-mobile').value.replace(/\s+/g,''), pw = $('a-pass').value, name = $('a-name').value.trim();
+    if (!/^[6-9]\d{9}$/.test(mobile)){ say('Enter a 10-digit Indian mobile number.', true); return; }
+    if (pw.length < 6){ say('Password needs at least 6 characters.', true); return; }
+    var acc = accounts();
+    if (mode === 'signup'){
+      if (!name){ say('Enter your name.', true); return; }
+      if (acc[mobile]){ say('This number already has an account. Log in instead.', true); return; }
+      var s = salt();
+      hash(s, pw).then(function(h){
+        acc[mobile] = {name:name, salt:s, hash:h}; putAccounts(acc);
+        user = {mobile:mobile, name:name}; chooseRole();
+      });
+    } else {
+      var a = acc[mobile];
+      if (!a){ say('No account for this number. Create one first.', true); return; }
+      hash(a.salt, pw).then(function(h){
+        if (h !== a.hash){ say('Mobile number or password is not right.', true); return; }
+        user = {mobile:mobile, name:a.name}; chooseRole();
+      });
+    }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pick]'), function(b){
+    b.addEventListener('click', function(){ enter(b.getAttribute('data-pick')); });
+  });
+  $('role-logout').addEventListener('click', logout);
+  $('ub-logout').addEventListener('click', logout);
+  $('ub-switch').addEventListener('click', chooseRole);
+  Array.prototype.forEach.call(document.querySelectorAll('#sell-form, #req-form'), function(f){
+    f.addEventListener('reset', function(){ setTimeout(prefill, 0); });
+  });
+
+  /* restore a saved session after reload */
+  var ses = load(KEY_SES);
+  if (ses && ses.mobile && ses.name){
+    user = {mobile:ses.mobile, name:ses.name};
+    if (ses.role === 'seller' || ses.role === 'buyer') enter(ses.role); else chooseRole();
+  } else { showScreen('auth'); }
+})();
+</script>
